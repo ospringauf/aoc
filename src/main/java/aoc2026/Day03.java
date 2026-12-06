@@ -1,10 +1,8 @@
 package aoc2026;
 
 import common.AocPuzzle;
-import common.Point;
 import common.PointMap;
-import common.Util;
-import io.vavr.collection.*;
+import io.vavr.collection.List;
 
 //--- Day 03:  ---
 // https://adventofcode.com/2026/day/3

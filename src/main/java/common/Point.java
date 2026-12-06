@@ -8,6 +8,7 @@ import io.vavr.collection.List;
 
 public record Point(int x, int y) {
 
+    public static final Point P0 = Point.of(0, 0);
     public static final Function1<Point, Point> ROTL = p -> p.rotLeft();
     public static final Function1<Point, Point> ROTR = p -> p.rotRight();
 
