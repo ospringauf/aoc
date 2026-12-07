@@ -45,13 +45,14 @@ class Day06 extends AocPuzzle {
 
         while (placed.size() < lights.size()) {
 
-            for (int y = 0; y < a; ++y) {
+            outer: for (int y = 0; y < a; ++y) {
                 for (int x = 0; x < a; ++x) {
                     var p = Point.of(x, y);
                     if (map.containsKey(p))
                         continue;
 
-                    // any candidate must connect to already placed lights on neighbor grid positions
+                    // any candidate must connect to already placed lights on neighbor grid
+                    // positions
                     var mustConnect = p.neighbors().filter(map::containsKey).map(map::get);
                     var cand = lights.removeAll(placed).filter(l -> conn.getOrElse(l, null).containsAll(mustConnect));
 
@@ -60,7 +61,7 @@ class Day06 extends AocPuzzle {
                         map.put(p, lp);
 //                        System.out.println(p + " -> " + lp);
                         placed = placed.append(lp);
-                        break;
+                        break outer;
                     }
                 }
             }
@@ -70,18 +71,21 @@ class Day06 extends AocPuzzle {
         System.out.println("center: " + map.get(Point.of(a / 2, a / 2)));
 
         System.out.println("=== part 2"); // 34,50
+
+        // var p123 = List.of(Point.of(11,20), Point.of(10,22), Point.of(12, 20));
+        // var locateLight = 7;
         
-        //var p123 = List.of(Point.of(11,20), Point.of(10,22), Point.of(12, 20));
-        var p123 = List.of(Point.of(47,30), Point.of(29,59), Point.of(56,35));
-        
+        var p123 = List.of(Point.of(47, 30), Point.of(29, 59), Point.of(56, 35));
+        var locateLight = 2026;
+
         var shift = p123.head();
 
         // shift map so that light 1 is at (0,0)
         map = shiftMap(map, P0.minus(map.findPoint(1)));
 
         // current positions of lights 1,2,3
-        var l123 = List.of(1,2,3).map(map::findPoint);
-        var lx = map.findPoint(2026);
+        var l123 = List.of(1, 2, 3).map(map::findPoint);
+        var lx = map.findPoint(locateLight);
 
         Function1<Point, Point> id = p -> p;
         Function1<Point, Point> rot1 = id.andThen(Point::rotLeft);
@@ -96,7 +100,8 @@ class Day06 extends AocPuzzle {
                 var newpos = rf.andThen(p -> p.plus(shift));
                 var p123x = l123.map(newpos);
                 var ok = p123x.eq(p123);
-                System.out.println(ok + ": " + p123x + " -> " + newpos.apply(lx));
+                if (ok)
+                    System.out.println(p123x + " -> " + newpos.apply(lx));
             }
             r = r.andThen(p -> p.rotLeft());
         }

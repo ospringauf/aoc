@@ -146,4 +146,10 @@ public record Point(int x, int y) {
 //    	var f = s.split("[^\\+\\-0-9]+");
         return new Point(Integer.parseInt(f[0]), Integer.parseInt(f[1]));
     }
+    
+    public static Point parseDelta(String s) {
+        var f = s.split("\\,"); 
+        return new Point(Integer.parseInt(f[0]), Integer.parseInt(f[1]));
+    }
+
 }
