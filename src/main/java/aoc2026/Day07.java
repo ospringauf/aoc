@@ -1,10 +1,10 @@
 package aoc2026;
 
+import java.util.HashMap;
+
 import common.AocPuzzle;
 import common.Point;
-import common.PointMap;
 import common.Util;
-import io.vavr.Function2;
 import io.vavr.collection.List;
 
 //--- Day 7:  ---
@@ -21,6 +21,7 @@ class Day07 extends AocPuzzle {
 
     List<String> data = file2lines("input07.txt");
 //	List<String> data = Util.splitLines(example);
+    List<Instr> instructions = data.map(Instr::parse);
 
 	record Instr(String loc, String type, List<String> dep, Point pos) {
 	    static Instr parse(String s) {
@@ -37,71 +38,121 @@ class Day07 extends AocPuzzle {
 	            return new Instr(f.get(0), "middle", List.of(f.get(3), f.get(5)), null);
 	        }
 	        throw new RuntimeException("unexpected: " + s);
-	    }
+	    }	    
 	}
 	
-    PointMap<String> part1() {
-        var instructions = data.map(Instr::parse);
-//        System.out.println(instructions);
-        
-        PointMap<String> map = new PointMap<>();
-        //while (! map.containsValue("SHOVEL")) {
-        boolean cont = true;
-        while (cont) {
-            
-//            System.out.println(map.values());
-            List<Instr> next = List.empty();
-            
-            for (Instr i : instructions) {
-                if (i.type.equals("at")) {
-                    map.put(i.pos, i.loc);
-                    continue;
-                }
+	record Dist(String a, String b, Point dist) {	
+		Dist invert() {
+			return new Dist(b, a, Point.P0.minus(dist));
+		}
+	}
+	
+	record Line(List<String> l) {
+		
+	}
+	
+	class LocMap extends HashMap<String, Point> {
+
+		public void putC(String s, Point p) {
+			if (containsKey(s) && ! get(s).equals(p))
+				throw new RuntimeException("diff value");
+			put(s, p);
+		}
+		
+	}
+	
+    LocMap part1() {
                 
-                if (i.type.equals("from") && map.containsValue(i.dep.single())) {
-                    var p = map.findPoint(i.dep.single());
-                    map.put(p.plus(i.pos), i.loc);
-                    continue;
-                }
-                
-                if (i.type.equals("middle") && i.dep.forAll(map::containsValue)) {
-                    var p1 = map.findPoint(i.dep.get(0));
-                    var p2 = map.findPoint(i.dep.get(1));
-                    var p = p1.plus(p2);
-                    map.put(Point.of(p.x()/2, p.y()/2), i.loc);
-                    continue;
-                }
-                
-                next = next.append(i);
-            }
-            cont = next.size() < instructions.size();
-            instructions = next;
+//        PointMap<String> map = new PointMap<>();
+    	var map = new LocMap(); 
+    	
+        for (var i : instructions.filter(x -> x.type.equals("at"))) {
+        	map.putC(i.loc, i.pos);
         }
-        System.out.println("found: " + map.size());
-        System.out.println("rem: " + instructions.size());
         
-        System.out.println(map.findPoint("SHOVEL"));
+        var dist = instructions.filter(i -> i.type.equals("from")).map(i -> new Dist(i.dep.single(), i.loc, i.pos));
+        dist = dist.appendAll(dist.map(Dist::invert));
+        
+        var lines = instructions.filter(i -> i.type.equals("middle")).map(i -> new Line(List.of(i.dep.get(0), i.loc, i.dep.get(1))));
+        
+        boolean cont = true;
+        
+        while (cont) {
+        	cont = false;
+        	List<Line> next = List.empty();
+        	List<Line> del = List.empty();
+        	var lcp = lines.crossProduct();
+        	for (var lp : lcp) {
+        		if (lp._1 != lp._2 && lp._1.l.toSet().intersect(lp._2.l.toSet()).size() >= 2) {
+        			next = next.append(new Line(lp._1.l.appendAll(lp._2.l).distinct()));
+        			del = del.append(lp._1).append(lp._2);
+        			cont = true;
+        		}
+        	}
+        	lines = lines.appendAll(next).reject(del::contains);
+        }
+        
+//        lines.forEach(l -> System.out.println(l));
+        
+        cont = true;
+        
+        while (cont) {
+        	var ms = map.size();
+        	
+        	for (var d : dist) {
+
+        		if (map.containsKey(d.a)) {
+        			Point p = map.get(d.a).plus(d.dist);
+					map.putC(d.b, p);
+        		}
+        	}
+        	
+        	for (var l : lines.reject(x -> x.l.forAll(map::containsKey))) {
+        		if (l.l.count(map::containsKey) > 1) {
+        			var a = l.l.get(0);
+        			var b = l.l.get(1);
+        			var c = l.l.get(2);
+        			var pa = map.get(a);
+        			var pb = map.get(b);
+        			var pc = map.get(c);
+        			
+        			if (pa!=null && pc!=null) {
+        				var p = pa.plus(pc);
+        				p = Point.of(p.x()/2, p.y()/2);
+        				map.putC(b, p);
+        			} else if (pa!=null && pb!=null) {        				
+        				map.putC(c, pb.plus(pb.minus(pa)));
+        			} else if (pb!=null && pc!=null) {        				
+        				map.putC(a, pb.minus(pc.minus(pb)));
+        			}
+        		}
+        		if (dist.exists(d -> l.l.contains(d.a) && l.l.contains(d.b))) {
+        			System.out.println("new case?");
+        		}
+        		
+        	}
+        	
+        	cont = map.size() > ms;
+        }
+        
+        System.out.println("found: " + map.size());
+        System.out.println("found: " + map.values());
+        
+        System.out.println(map.get("SHOVEL"));
+        System.out.println(map.get("FQCBRR"));
+        System.out.println(map.get("PN"));
+        System.out.println(map.get("X"));
         return map;
     }
 
     void part2() {
         var map = part1();
+      
         
-//        map.print(s -> '*');
-//        var x = List.ofAll(map.keySet()).filter(p -> p.neighbors().count(map::containsKey) == 4);
-//        System.out.println(x);
-        
-        Function2<Point, Point, Boolean>  diag = (Point a, Point b) -> 
-            Math.abs(b.minus(a).x()) == Math.abs(b.minus(a).y()); 
-        var p = List.ofAll(map.keySet());
-        var d = p.toMap(x -> x, x -> p.filter(y -> !y.equals(x) && diag.apply(x, y)));
-        
-        d.filter(e -> e._2.length() > 1).forEach(e -> System.out.println(e._1 + " -> " + e._2));
-        
-        System.out.println(map.findPoint("PCH"));
     }
 
-    static String example = """
+
+	static String example = """
 A is at 10606,13707
 B is +17,-161 from A
 C is -91,+60 from D

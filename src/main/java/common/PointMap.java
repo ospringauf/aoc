@@ -285,4 +285,10 @@ public class PointMap<T> extends HashMap<Point, T> {
         }
         return paths;        
     }
+
+	public void putC(Point p, T b) {
+		if (containsKey(p) && ! get(p).equals(b))
+			throw new RuntimeException("diff value");
+		put(p,b);
+	}
 }
