@@ -8,6 +8,7 @@ import io.vavr.collection.List;
 
 public record Point(int x, int y) {
 
+    public static final Point P0 = Point.of(0, 0);
     public static final Function1<Point, Point> ROTL = p -> p.rotLeft();
     public static final Function1<Point, Point> ROTR = p -> p.rotRight();
 
@@ -145,4 +146,10 @@ public record Point(int x, int y) {
 //    	var f = s.split("[^\\+\\-0-9]+");
         return new Point(Integer.parseInt(f[0]), Integer.parseInt(f[1]));
     }
+    
+    public static Point parseDelta(String s) {
+        var f = s.split("\\,"); 
+        return new Point(Integer.parseInt(f[0]), Integer.parseInt(f[1]));
+    }
+
 }

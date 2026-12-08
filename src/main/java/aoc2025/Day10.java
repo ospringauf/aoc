@@ -2,6 +2,7 @@ package aoc2025;
 
 import common.AocPuzzle;
 import common.Util;
+import io.vavr.Function1;
 import io.vavr.collection.Array;
 import io.vavr.collection.List;
 
@@ -105,6 +106,8 @@ class Day10 extends AocPuzzle {
 			return powerSet.filter(s -> pushLightButtons(s).eq(onSet));
 		}
 
+				
+		// TODO this should be cached for 4-5x speedup
 		int solve2(Array<Integer> j) {
 //			System.out.println("solve2: " + j);
 
@@ -123,8 +126,6 @@ class Day10 extends AocPuzzle {
 			var ra = findButtons(odds);
 			if (ra.isEmpty())
 				return 1000;
-//			var min = ra.map(x -> x.length()).min().get();
-//			ra = ra.filter(x -> x.length()==min);
 			return ra.map(r -> r.length() + solve2(minus(j, pushJoltageButtons(r)))).min().get();
 		}
 
@@ -146,11 +147,10 @@ class Day10 extends AocPuzzle {
 	void part2() {
 		var machines = data.map(Machine::parse);
 		var r = 0;
-//		machines = List.of(machines.get(0));
 		for (var m : machines) {
 			var rm = m.solve2(m.joltage);
 			r += rm;
-			System.out.println(rm + " <== " + m);
+			System.out.println(rm);// + " <== " + m);
 		}
 
 		System.err.println(r);
