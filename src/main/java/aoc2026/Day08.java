@@ -1,10 +1,7 @@
 package aoc2026;
 
-import java.util.HashMap;
-
 import common.AocPuzzle;
-import common.Util;
-import io.vavr.collection.*;
+import io.vavr.collection.List;
 
 //--- Day 8: Word Pass ---
 // https://adventofcode.com/2026/day/8
