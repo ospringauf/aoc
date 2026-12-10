@@ -88,4 +88,15 @@ public enum Direction {
         default -> throw new IllegalArgumentException("Unexpected value: " + this);
         };
 	}
+	
+	public char instruction() {
+	    return switch (this) {
+        case RIGHT, EAST -> 'R';
+        case LEFT, WEST -> 'L';
+        case UP, NORTH -> 'U';
+        case DOWN, SOUTH -> 'D';
+        default -> throw new IllegalArgumentException("Unexpected value: " + this);
+        };
+	}
+
 }

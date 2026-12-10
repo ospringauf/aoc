@@ -1,10 +1,14 @@
 package aoc2026;
 
 import common.AocPuzzle;
+import common.Direction;
 import common.Point;
 import common.PointMap;
 import common.Util;
+import io.vavr.Function2;
+import io.vavr.Function3;
 import io.vavr.collection.*;
+import io.vavr.control.Option;
 
 //--- Day 10:  ---
 // https://adventofcode.com/2026/day/10
@@ -13,7 +17,7 @@ class Day10 extends AocPuzzle {
 
     public static void main(String[] args) {
         System.out.println("=== part 1"); // 49312972800
-//        timed(() -> new Day10().part1());
+        timed(() -> new Day10().part1());
         System.out.println("=== part 2");
         timed(() -> new Day10().part2());
     }
@@ -41,10 +45,48 @@ class Day10 extends AocPuzzle {
             return m;
         }
         
+//        
+        
+        Function3<Integer, Point, Point, Set<String>> gp = (l,s,e) -> this.genPaths(l, s, e);
+        Function3<Integer, Point, Point, Set<String>> mgp = gp.memoized();
+        
+        Set<String> genPaths1(int len, Point start, Point end) {
+        	return mgp.apply(len, start, end);
+        }
+        
+        Set<String> genPaths(int len, Point start, Point end) {
+        	
+        	if (end.equals(start) && len==0)
+        		return HashSet.of("");
+        	
+        	if (len == 0)
+        		return null;
+        	
+        	var p = end;
+        	
+        	Set<String> all = HashSet.empty(); 
+        	for (var dir : List.of(Direction.UP, Direction.DOWN, Direction.LEFT, Direction.RIGHT)) {
+        		var n = p.translate(dir);
+        		var v = get(p);
+        		
+        		if (v == '#') {
+        			var pp = genPaths1(len-1, start, p);
+        			if (pp != null)
+        				all = all.addAll(pp.map(s -> s + dir.instruction()));
+        		} else {
+        			var pp = genPaths1(len-1, start, n);
+        			if (pp != null)
+        				all = all.addAll(pp.map(s -> s + dir.opposite().instruction()));
+        		}
+        	}
+        	
+        	return all;
+        }
+        
     }
 
-    String input = file2string("input10.txt");
-//    String input = example;
+//    String input = file2string("input10.txt");
+    String input = example;
     
 	List<String> data = split(input, "\n\n").toList();
 
@@ -57,8 +99,8 @@ class Day10 extends AocPuzzle {
 //        var r = data.map(s -> solve2(s)).product();
 //        System.out.println(r);
         
-        //solve2(data.get(1));
-        data.map(s -> solve2(s));
+        solve2(data.get(0));
+//        data.map(s -> solve2(s));
     }
 
     long solve1(String data) {
@@ -90,28 +132,26 @@ class Day10 extends AocPuzzle {
         
         var maps = mm.split();
 
+        var m1 = maps.get(0);
+        var start = m1.findPoint('@');
+        var end  = m1.findPoint('S');
+
+        m1.print();
+//        var p = m1.genPaths(8, start, end);
+//        System.out.println(p.head());
+//        System.out.println(p.size() + " paths: " + p);
         
-        var size = maps.map(m -> m.countValues('.')+2).product();
-        System.out.println(maps.length() + " maps");
-        System.out.println(size);
-        
-//        maps.forEach(m -> m.print());
-        
-        
-//        var robots = maps.map(m -> m.findPoints('@'));
-//        var shelters = maps.map(m -> m.findPoints('S'));
-//
-//        System.out.println(robots);
-//        System.out.println(shelters);
+        System.out.println("--- instructions");
+		var pp = maps.map(m -> m.genPaths1(21, start, end));
+		System.out.println(pp.map(x -> x.length()));
+		var c = pp.count(x -> x.contains("RRRRDLLLLDDDDRRUURRDD"));
+		System.out.println("found: " + c);
+        var u = pp.reduce((ma, mb) -> ma.intersect(mb));
+        System.out.println(u);
         
         return 0;
     }
 
-
-    List<PointMap<Character>> splitMaps(PointMap<Character> m) {
-        // TODO Auto-generated method stub
-        return null;
-    }
 
     static String example = """
 ###################
