@@ -5,10 +5,10 @@ import common.Direction;
 import common.Point;
 import common.PointMap;
 import common.Util;
-import io.vavr.Function2;
 import io.vavr.Function3;
-import io.vavr.collection.*;
-import io.vavr.control.Option;
+import io.vavr.collection.HashSet;
+import io.vavr.collection.List;
+import io.vavr.collection.Set;
 
 //--- Day 10:  ---
 // https://adventofcode.com/2026/day/10
@@ -52,6 +52,8 @@ class Day10 extends AocPuzzle {
         
         Set<String> genPaths1(int len, Point start, Point end) {
         	return mgp.apply(len, start, end);
+//        	System.out.println(len + " / " + start + " -> " + end + ": " + r);
+//        	return r;
         }
         
         Set<String> genPaths(int len, Point start, Point end) {
@@ -60,23 +62,21 @@ class Day10 extends AocPuzzle {
         		return HashSet.of("");
         	
         	if (len == 0)
-        		return null;
+        		return HashSet.empty();
         	
         	var p = end;
         	
         	Set<String> all = HashSet.empty(); 
         	for (var dir : List.of(Direction.UP, Direction.DOWN, Direction.LEFT, Direction.RIGHT)) {
         		var n = p.translate(dir);
-        		var v = get(p);
+        		var v = get(n);
         		
         		if (v == '#') {
         			var pp = genPaths1(len-1, start, p);
-        			if (pp != null)
-        				all = all.addAll(pp.map(s -> s + dir.instruction()));
+        			all = all.addAll(pp.map(s -> s + dir.instruction()));
         		} else {
         			var pp = genPaths1(len-1, start, n);
-        			if (pp != null)
-        				all = all.addAll(pp.map(s -> s + dir.opposite().instruction()));
+        			all = all.addAll(pp.map(s -> s + dir.opposite().instruction()));
         		}
         	}
         	
@@ -127,6 +127,8 @@ class Day10 extends AocPuzzle {
     
     long solve2(String data) {
         System.out.println("-- solve");
+        System.out.println(data);
+        
         var mm = new RsMap();
         mm.read(Util.splitLines(data));
         
@@ -137,17 +139,20 @@ class Day10 extends AocPuzzle {
         var end  = m1.findPoint('S');
 
         m1.print();
-//        var p = m1.genPaths(8, start, end);
-//        System.out.println(p.head());
-//        System.out.println(p.size() + " paths: " + p);
         
-        System.out.println("--- instructions");
-		var pp = maps.map(m -> m.genPaths1(21, start, end));
-		System.out.println(pp.map(x -> x.length()));
-		var c = pp.count(x -> x.contains("RRRRDLLLLDDDDRRUURRDD"));
-		System.out.println("found: " + c);
-        var u = pp.reduce((ma, mb) -> ma.intersect(mb));
-        System.out.println(u);
+//        System.out.println("paths: " + m1.genPaths1(4, start, start.south()));
+        
+        var p = m1.genPaths(14, start, end);
+        System.out.println(p.head());
+        System.out.println(p.size() + " paths");
+
+//        System.out.println("--- instructions");
+//		var pp = maps.map(m -> m.genPaths1(21, start, end));
+//		System.out.println(pp.map(x -> x.length()));
+//		var c = pp.count(x -> x.contains("RRRRDLLLLDDDDRRUURRDD"));
+//		System.out.println("found: " + c);
+//        var u = pp.reduce((ma, mb) -> ma.intersect(mb));
+//        System.out.println(u);
         
         return 0;
     }
