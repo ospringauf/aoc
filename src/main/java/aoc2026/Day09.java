@@ -23,16 +23,15 @@ class Day09 extends AocPuzzle {
 		timed(() -> new Day09().part2());
 	}
 
-    List<String> data = file2lines("input09.txt");
-//	List<String> data = Util.splitLines(example1);
+//    List<String> data = file2lines("input09.txt");
+	List<String> data = Util.splitLines(example2);
 
 	class Board extends PointMap<Character> {
 
+	    public int totalWires = 0;
 		static Set<Character> WIRES = HashSet.ofAll("-7J|LF".toCharArray());
 
 		public void print() {
-			// var pp = HashMap.of('-', '-', '|', '|', '#', '#', '.', '.', 'L', '└', 'J',
-			// '┘', '7', '┐', 'F', '┌');
 			var pp = HashMap.of('L', '└', 'J', '┘', '7', '┐', 'F', '┌');
 			print(x -> pp.getOrElse(x, x));
 		}
@@ -67,6 +66,23 @@ class Day09 extends AocPuzzle {
 
 			return cand;
 		}
+		
+		void infer() {
+	        boolean cont = true;
+	        while (cont) {
+	            cont = false;
+	            var dmg = findPoints('.');
+
+	            for (var d : dmg) {
+	                var cand = candidates(d);
+
+	                if (cand.size() == 1) {
+	                    cont = true;
+	                    put(d, cand.single());
+	                }
+	            }
+	        }
+	    }
 
 		long cost(Point p) {
 			var c = get(p);
@@ -123,33 +139,19 @@ class Day09 extends AocPuzzle {
 			}
 		}
 
+        long cost() {
+            return (long) List.ofAll(keySet()).map(this::cost).sum();
+        }
+
 	}
 
 	void part1() {
 		var m = new Board();
 		m.read(data);
 
-		var rc = new PointMap<Integer>();
+		m.infer();
 
-		boolean cont = true;
-		while (cont) {
-			cont = false;
-			var dmg = m.findPoints('.');
-
-			for (var d : dmg) {
-				var cand = m.candidates(d);
-
-				if (cand.size() == 1) {
-					cont = true;
-					m.put(d, cand.single());
-				} else {
-					rc.put(d, cand.size());
-				}
-			}
-		}
-
-		var cost = List.ofAll(m.keySet()).map(m::cost).sum();
-		System.out.println(cost);
+		System.out.println(m.cost());
 
 //        m.findPoints('.').forEach(p -> m.put(p, (char)('0'+rc.getOrDefault(p, 0))));
 
@@ -159,23 +161,23 @@ class Day09 extends AocPuzzle {
 		
 		System.out.println("-- try part 2");
 		
-		var b2 = solve(m);
-		if (b2 != null) { 			
-			b2.print();
-			var cost2 = List.ofAll(b2.keySet()).map(b2::cost).sum();
+		m.totalWires = m.keySet().size() - m.findPoints('#').size();
+		
+		var b = solve(m);
+		if (b != null) { 			
+			b.print();
+			var cost2 = List.ofAll(b.keySet()).map(b::cost).sum();
 			System.out.println(cost2);
 		}
 
 	}
+
+    
 	
-	Board solve(Board b) {
-		
-		var totalwire = b.keySet().size() - b.findPoints('#').size();
-		
+	Board solve(Board b) {		
 		var dmg = b.findPoints('.');
 		if (dmg.isEmpty())
 			return b;
-		
 		
 		Map<Point, Set<Character>> cmap = dmg.toMap(x -> x, x -> b.candidates(x));
 				
@@ -189,7 +191,7 @@ class Day09 extends AocPuzzle {
 			
 			// check for isolated loops
 			var loop = b.looplen(cx._1);
-			if (loop < totalwire) {
+			if (loop < b.totalWires) {
 				b.put(cx._1, '.');
 				continue;
 			}
