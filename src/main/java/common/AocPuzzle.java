@@ -76,6 +76,10 @@ public class AocPuzzle {
         public <T> T to(Function1<SplitResult, T> f) {
         	return f.apply(this);
         }
+        
+        public int length() {
+            return fields.length;
+        }
     }
     
 	public static SplitResult split(String s, String pat) {
